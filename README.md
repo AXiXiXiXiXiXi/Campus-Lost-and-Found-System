@@ -6,14 +6,14 @@
 
 ## 本地部署
 
-需要 Python 3.12 或 3.13、MySQL 8.x 和 Git。以下命令在项目根目录执行。
+需要 Python 3.12 或 3.13、MySQL 8.0.11 或更高版本和 Git。以下命令在项目根目录执行。已经完成数据库初始化时，可以直接[启动站点](#5-启动站点)。
 
 ### 1. 获取代码并安装依赖
 
-把 `YOUR_GITHUB_REPOSITORY_URL` 换成仓库的克隆地址。已经下载源代码时，直接进入项目根目录即可。
+已经下载源代码时，进入项目根目录并创建虚拟环境即可。
 
 ```sh
-git clone YOUR_GITHUB_REPOSITORY_URL campus-lostfound
+git clone https://github.com/AXiXiXiXiXiXi/Campus-Lost-and-Found-System.git campus-lostfound
 cd campus-lostfound
 python -m venv .venv
 ```
@@ -22,7 +22,9 @@ Windows PowerShell
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
 ```
 
 macOS 或 Linux
@@ -30,14 +32,14 @@ macOS 或 Linux
 ```sh
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-cp .env.example .env
+test -f .env || cp .env.example .env
 ```
 
 Windows 用户请在后续命令中使用 `.\.venv\Scripts\python.exe`，以确保 Django 使用刚安装的项目依赖。
 
-### 2. 建立 MySQL 数据库
+### 2. 建立空的 MySQL 数据库
 
-用 MySQL 管理员登录执行以下 SQL。执行前把示例密码替换成独立生成的强密码。
+以 MySQL 管理员身份创建新库和应用账号。执行前把示例密码换成自己的数据库密码。
 
 ```sql
 CREATE DATABASE campus_lostfound
@@ -49,11 +51,21 @@ GRANT ALL PRIVILEGES ON campus_lostfound.*
   TO 'campus_app'@'127.0.0.1';
 ```
 
+首次启动从空数据库执行第 4 步的 Django 迁移来创建表和索引。项目附带的 SQL 结构示例用于查看表定义。[example.sql](example.sql)
+
 ### 3. 配置环境变量
 
 编辑本地的 `.env`，填写 `DJANGO_SECRET_KEY` 和 `MYSQL_PASSWORD`。如果数据库名称、账号、主机或端口与示例不同，一并更新相应的 `MYSQL_*` 项。
 
-用下面的命令生成 Django 密钥，把结果用单引号包在 `DJANGO_SECRET_KEY=` 后面。数据库密码也可用单引号包起来。
+使用项目虚拟环境中的 Python 生成 Django 密钥，把结果用单引号包在 `DJANGO_SECRET_KEY=` 后面。数据库密码也可用单引号包起来。
+
+Windows PowerShell
+
+```powershell
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+macOS 或 Linux（虚拟环境已激活）
 
 ```sh
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
@@ -63,7 +75,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 如果站点有公开的密码找回联系邮箱，可填写 `CAMPUS_SUPPORT_EMAIL`。留空时，页面会提示联系所在学校的管理员。
 
-### 4. 迁移、初始化和启动
+### 4. 执行迁移并完成首次初始化
 
 Windows PowerShell
 
@@ -71,7 +83,6 @@ Windows PowerShell
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py seed_schools
 .\.venv\Scripts\python.exe manage.py createsuperuser
-.\.venv\Scripts\python.exe manage.py runserver
 ```
 
 macOS 或 Linux
@@ -80,12 +91,33 @@ macOS 或 Linux
 python manage.py migrate
 python manage.py seed_schools
 python manage.py createsuperuser
+```
+
+`seed_schools` 按学校代码初始化 83 所学校，重复执行会跳过已有记录。`createsuperuser` 会提示设置管理员账号和密码。
+
+使用 MySQL 客户端初始化学校时，在迁移完成后从项目根目录执行导入命令，并按提示输入数据库密码。主机、端口、账号和库名以本地 `.env` 为准。[school.sql](school.sql)
+
+```sh
+mysql --host=127.0.0.1 --port=3306 --user=campus_app --password --default-character-set=utf8mb4 --execute="SOURCE school.sql" campus_lostfound
+```
+
+### 5. 启动站点
+
+确认 MySQL 服务已启动，然后运行开发服务器。
+
+Windows PowerShell
+
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+macOS 或 Linux（虚拟环境已激活）
+
+```sh
 python manage.py runserver
 ```
 
-默认端口为 `8080`。打开 [本地站点](http://127.0.0.1:8080/)。超级管理员可使用刚创建的账号登录。普通用户通过注册页面搜索并选择所属学校。
-
-`seed_schools` 导入 83 所学校的名称和代码。重复执行会跳过已有代码，并保留现有学校信息。站点数据库通过迁移创建，学校通过此命令初始化。
+默认端口为 `8080`。超级管理员用刚创建的账号登录，普通用户在注册页面搜索并选择所属学校。[打开本地登录页](http://127.0.0.1:8080/login/)
 
 ## 部署到服务器
 
@@ -98,7 +130,7 @@ python manage.py runserver
 
 ## 本地数据与版本控制
 
-`.env`、数据库备份和 `media/` 会保留在各自的部署环境。公开仓库包含 `.env.example`、学校初始化数据和 `img/` 中的演示截图。
+`.env`、数据库备份和 `media/` 由各部署环境自行保存。仓库提供配置模板、空表结构、学校初始化文件和 `img/` 中的演示截图。[.env.example](.env.example) · [example.sql](example.sql) · [school.sql](school.sql)
 
 ## 常见问题
 
