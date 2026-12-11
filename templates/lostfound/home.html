@@ -1,22 +1,34 @@
 {% extends 'lostfound/base.html' %}
+{% load static %}
 
 {% block title %}首页 · 校园失物招领{% endblock %}
+{% block page_styles %}
+    <link rel="stylesheet" href="{% static 'lostfound/pages.css' %}?v=clear">
+{% endblock %}
 
 {% block content %}
-<header class="home-heading">
-    <div>
-        <h1>{% if user.is_superuser %}公告管理{% else %}首页{% endif %}</h1>
-        {% if not user.is_superuser %}<p class="home-muted">{{ school.name }}</p>{% endif %}
-    </div>
-    <div class="home-actions">
+<header class="home-heading surface{% if user.is_superuser %} home-heading-admin{% endif %}">
+    <div class="home-intro">
         {% if user.is_superuser %}
-            <a class="home-button" href="{% url 'user_management_list' %}">管理用户</a>
-            <a class="home-button home-primary" href="{% url 'notice_create' %}">{% include 'lostfound/components/icon.html' with icon='plus' only %}发布系统公告</a>
+            <h1>公告管理</h1>
         {% else %}
-            <a class="home-button" href="{% url 'found_item_create' %}">发布招领</a>
-            <a class="home-button home-primary" href="{% url 'lost_item_create' %}">{% include 'lostfound/components/icon.html' with icon='plus' only %}发布失物</a>
+            <p class="home-school">{% include 'lostfound/components/workspace_icon.html' with icon='school' only %}{{ school.name }}</p>
+            <h1>校内失物与招领</h1>
+            <p class="home-lead">发布寻物启事，或帮拾到的物品找到失主。</p>
         {% endif %}
+        <div class="home-actions">
+            {% if user.is_superuser %}
+                <a class="home-button home-primary" href="{% url 'notice_create' %}">{% include 'lostfound/components/icon.html' with icon='plus' only %}发布系统公告</a>
+                <a class="home-button" href="{% url 'user_management_list' %}">管理用户</a>
+            {% else %}
+                <a class="home-button home-primary" href="{% url 'lost_item_create' %}">{% include 'lostfound/components/icon.html' with icon='plus' only %}发布失物</a>
+                <a class="home-button" href="{% url 'found_item_create' %}">发布招领</a>
+            {% endif %}
+        </div>
     </div>
+    {% if not user.is_superuser %}
+        <div class="home-art" aria-hidden="true"><img src="{% static 'lostfound/campus-hero.webp' %}" alt="" width="1536" height="1024"></div>
+    {% endif %}
 </header>
 
 {% if show_security_reminder %}
@@ -30,7 +42,7 @@
 {% endif %}
 
 <div class="home-columns">
-    <section class="home-panel home-bulletin" aria-labelledby="bulletin-title">
+    <section class="home-panel home-bulletin surface" aria-labelledby="bulletin-title">
         <header class="home-panel-header">
             <h2 id="bulletin-title">{% if user.is_superuser %}公告列表{% else %}近期公告{% endif %}</h2>
             <div class="home-actions">
@@ -65,10 +77,7 @@
                     {% endfor %}
                 </ul>
             {% else %}
-                <div class="home-empty">
-                    <p>暂无匹配的公告</p>
-                    <p class="home-muted">可以调整筛选条件后再试。</p>
-                </div>
+                {% include 'lostfound/components/empty.html' with title='暂无匹配的公告' description='可以调整筛选条件后再试。' only %}
             {% endif %}
         {% elif recent_notices %}
             <ul class="home-notices">
@@ -77,11 +86,11 @@
                 {% endfor %}
             </ul>
         {% else %}
-            <div class="home-empty"><p>暂无近期公告</p></div>
+            {% include 'lostfound/components/empty.html' with title='暂无近期公告' only %}
         {% endif %}
     </section>
 
-    <aside class="home-panel home-profile" aria-labelledby="home-profile-title">
+    <aside class="home-panel home-profile surface" aria-labelledby="home-profile-title">
         <header class="home-panel-header">
             <h2 id="home-profile-title">个人信息</h2>
             <a class="home-link" href="{% url 'profile_edit' %}">编辑资料</a>

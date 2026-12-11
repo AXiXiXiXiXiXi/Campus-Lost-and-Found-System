@@ -4,7 +4,7 @@
 {% block title %}认领申请详情 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-<link rel="stylesheet" href="{% static 'lostfound/details.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'lostfound/details.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -18,7 +18,7 @@
     </header>
 
     <div class="entry-detail-grid">
-        <section class="entry-detail-panel" aria-labelledby="claim-facts">
+        <section class="entry-detail-panel surface" aria-labelledby="claim-facts">
             <h2 id="claim-facts">申请信息</h2>
             <dl class="entry-detail-facts">
                 <div><dt>认领人</dt><dd>{{ claim.claim_user.username }}</dd></div>

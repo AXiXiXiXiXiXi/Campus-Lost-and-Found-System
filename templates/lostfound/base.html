@@ -3,18 +3,17 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f9fafb">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#edf3f6">
     <title>{% block title %}校园失物招领{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'lostfound/campus.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'lostfound/pages.css' %}?v=board">
-    <script src="{% static 'lostfound/campus.js' %}?v=board" defer></script>
+    <link rel="stylesheet" href="{% static 'lostfound/fonts.css' %}?v=clear">
+    <link rel="stylesheet" href="{% static 'lostfound/campus.css' %}?v=clear">
+    <link rel="stylesheet" href="{% static 'lostfound/forms.css' %}?v=clear">
+    <script src="{% static 'lostfound/appearance.js' %}?v=clear"></script>
+    <script src="{% static 'lostfound/campus.js' %}?v=clear" defer></script>
     {% if request.user.is_authenticated and request.resolver_match.url_name != 'user_login' %}
-        <link rel="stylesheet" href="{% static 'lostfound/workspace.css' %}?v=2">
-        <script src="{% static 'lostfound/workspace.js' %}" defer></script>
-    {% endif %}
-    {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'user_login' %}
-        <link rel="stylesheet" href="{% static 'lostfound/forms.css' %}?v=2">
+        <link rel="stylesheet" href="{% static 'lostfound/workspace.css' %}?v=clear">
+        <script src="{% static 'lostfound/workspace.js' %}?v=clear" defer></script>
     {% endif %}
     {% block page_styles %}{% endblock %}
 </head>
@@ -23,14 +22,12 @@
     {% with route=request.resolver_match.url_name account=request.user %}
     {% if account.is_authenticated and route != 'user_login' %}
         <div class="workspace-shell">
-            <div class="workspace-brand">
-                <a href="{% url 'home' %}">校园失物招领</a>
-            </div>
             <header class="workspace-topbar">
-                <div class="workspace-topbar-content">
-                    <button class="workspace-menu-button" type="button" aria-label="主导航菜单" aria-expanded="false" aria-controls="workspace-nav" data-workspace-toggle hidden>
+                <div class="site-width workspace-topbar-content">
+                    <button class="icon-action workspace-menu-button" type="button" aria-label="主导航菜单" aria-expanded="false" aria-controls="workspace-nav" data-workspace-toggle hidden>
                         {% include 'lostfound/components/workspace_icon.html' with icon='menu' only %}
                     </button>
+                    <div class="workspace-mobile-brand">{% include 'lostfound/components/brand.html' %}</div>
                     <p class="workspace-location">
                         {% if route == 'home' %}首页
                         {% elif route|slice:":10" == 'lost_item_' %}失物信息
@@ -42,63 +39,77 @@
                         {% elif route == 'data_isolation_info' or route == 'responsibility_info' %}使用说明
                         {% endif %}
                     </p>
-                    <details class="workspace-account" data-account-menu>
-                        <summary title="{{ account.username }}">
-                            <span class="workspace-avatar" aria-hidden="true">{{ account.username|slice:":1"|upper }}</span>
-                            <span class="workspace-account-name">{{ account.username }}</span>
-                            {% include 'lostfound/components/icon.html' with icon='chevron' only %}
-                        </summary>
-                        <div class="workspace-account-links">
-                            <p>{% if account.is_superuser %}系统超级管理员{% else %}{{ account.profile.school.name|default:"未绑定学校" }}{% endif %}</p>
-                            <a href="{% url 'profile_edit' %}">个人设置</a>
-                            {% if account.is_superuser %}
-                                <a href="{% url 'notice_create' %}">发布系统公告</a>
-                                <a href="{% url 'user_management_list' %}">用户管理</a>
-                                <a href="{% url 'admin:index' %}">Django 管理后台</a>
-                            {% elif account.profile.role == 'admin' %}
-                                <a href="{% url 'claim_list' %}">审核认领</a>
-                                <a href="{% url 'notice_create' %}">发布公告</a>
-                            {% endif %}
-                            <a class="workspace-signout" href="{% url 'user_logout' %}">退出登录</a>
-                        </div>
-                    </details>
+                    <div class="topbar-tools">
+                        {% include 'lostfound/components/appearance.html' %}
+                        <details class="workspace-account disclosure" data-disclosure>
+                            <summary title="{{ account.username }}">
+                                <span class="workspace-avatar" aria-hidden="true">{{ account.username|slice:":1"|upper }}</span>
+                                <span class="workspace-account-name">{{ account.username }}</span>
+                                {% include 'lostfound/components/icon.html' with icon='chevron' only %}
+                            </summary>
+                            <div class="workspace-account-links popover frosted">
+                                <p>{% if account.is_superuser %}系统超级管理员{% else %}{{ account.profile.school.name|default:"未绑定学校" }}{% endif %}</p>
+                                <a href="{% url 'profile_edit' %}">个人设置</a>
+                                {% if account.is_superuser %}
+                                    <a href="{% url 'notice_create' %}">发布系统公告</a>
+                                    <a href="{% url 'user_management_list' %}">用户管理</a>
+                                    <a href="{% url 'admin:index' %}">Django 管理后台</a>
+                                {% elif account.profile.role == 'admin' %}
+                                    <a href="{% url 'claim_list' %}">审核认领</a>
+                                    <a href="{% url 'notice_create' %}">发布公告</a>
+                                {% endif %}
+                                <a class="workspace-signout" href="{% url 'user_logout' %}">退出登录</a>
+                            </div>
+                        </details>
+                    </div>
                 </div>
             </header>
-            <nav id="workspace-nav" class="workspace-nav" aria-label="主导航">
-                <a href="{% url 'home' %}"{% if route == 'home' %} aria-current="page"{% endif %}>
-                    {% include 'lostfound/components/workspace_icon.html' with icon='home' only %}首页
-                </a>
-                <a href="{% url 'lost_item_list' %}"{% if route|slice:":10" == 'lost_item_' %} aria-current="{% if route == 'lost_item_list' %}page{% else %}location{% endif %}"{% endif %}>
-                    {% include 'lostfound/components/workspace_icon.html' with icon='search' only %}失物信息
-                </a>
-                <a href="{% url 'found_item_list' %}"{% if route|slice:":11" == 'found_item_' %} aria-current="{% if route == 'found_item_list' %}page{% else %}location{% endif %}"{% endif %}>
-                    {% include 'lostfound/components/workspace_icon.html' with icon='box' only %}招领信息
-                </a>
-                <a href="{% url 'claim_list' %}"{% if route|slice:":6" == 'claim_' %} aria-current="{% if route == 'claim_list' %}page{% else %}location{% endif %}"{% endif %}>
-                    {% include 'lostfound/components/workspace_icon.html' with icon='clipboard' only %}认领申请
-                </a>
-                <a href="{% url 'notice_list' %}"{% if route|slice:":7" == 'notice_' %} aria-current="{% if route == 'notice_list' %}page{% else %}location{% endif %}"{% endif %}>
-                    {% include 'lostfound/components/workspace_icon.html' with icon='bell' only %}公告
-                </a>
-            </nav>
+            <aside class="workspace-sidebar frosted">
+                <div class="workspace-brand">{% include 'lostfound/components/brand.html' %}</div>
+                <nav id="workspace-nav" class="workspace-nav" aria-label="主导航">
+                    <a href="{% url 'home' %}"{% if route == 'home' %} aria-current="page"{% endif %}>
+                        {% include 'lostfound/components/workspace_icon.html' with icon='home' only %}首页
+                    </a>
+                    <a href="{% url 'lost_item_list' %}"{% if route|slice:":10" == 'lost_item_' %} aria-current="{% if route == 'lost_item_list' %}page{% else %}location{% endif %}"{% endif %}>
+                        {% include 'lostfound/components/workspace_icon.html' with icon='search' only %}失物信息
+                    </a>
+                    <a href="{% url 'found_item_list' %}"{% if route|slice:":11" == 'found_item_' %} aria-current="{% if route == 'found_item_list' %}page{% else %}location{% endif %}"{% endif %}>
+                        {% include 'lostfound/components/workspace_icon.html' with icon='box' only %}招领信息
+                    </a>
+                    <a href="{% url 'claim_list' %}"{% if route|slice:":6" == 'claim_' %} aria-current="{% if route == 'claim_list' %}page{% else %}location{% endif %}"{% endif %}>
+                        {% include 'lostfound/components/workspace_icon.html' with icon='clipboard' only %}认领申请
+                    </a>
+                    <a href="{% url 'notice_list' %}"{% if route|slice:":7" == 'notice_' %} aria-current="{% if route == 'notice_list' %}page{% else %}location{% endif %}"{% endif %}>
+                        {% include 'lostfound/components/workspace_icon.html' with icon='bell' only %}公告
+                    </a>
+                    {% if account.is_superuser %}
+                        <a href="{% url 'user_management_list' %}"{% if route == 'user_management_list' %} aria-current="page"{% endif %}>
+                            {% include 'lostfound/components/workspace_icon.html' with icon='users' only %}用户管理
+                        </a>
+                    {% endif %}
+                </nav>
+            </aside>
     {% else %}
         <header class="masthead">
             <div class="site-width masthead-inner">
-                <a class="wordmark" href="{% url 'home' %}">校园失物招领</a>
-                <nav class="guest-links" aria-label="账户导航">
-                    <a href="{% url 'user_login' %}"{% if route == 'user_login' %} aria-current="page"{% endif %}>登录</a>
-                    <a href="{% url 'user_register' %}"{% if route == 'user_register' %} aria-current="page"{% endif %}>创建账号</a>
-                </nav>
+                {% include 'lostfound/components/brand.html' %}
+                <div class="topbar-tools">
+                    <nav class="guest-links" aria-label="账户导航">
+                        <a href="{% url 'user_login' %}"{% if route == 'user_login' %} aria-current="page"{% endif %}>登录</a>
+                        <a href="{% url 'user_register' %}"{% if route == 'user_register' %} aria-current="page"{% endif %}>创建账号</a>
+                    </nav>
+                    {% include 'lostfound/components/appearance.html' %}
+                </div>
             </div>
         </header>
         <div class="site-width workspace">
     {% endif %}
 
-        <main id="main" class="page-body{% if account.is_authenticated and route != 'user_login' %} workspace-main{% endif %}{% if route == 'home' %} workspace-home{% endif %}" tabindex="-1">
+        <main id="main" class="page-body{% if account.is_authenticated and route != 'user_login' %} workspace-main site-width{% endif %}" tabindex="-1">
             {% if messages %}
                 <div class="feedback-list" aria-label="系统消息">
                     {% for message in messages %}
-                        <div class="feedback{% if 'error' in message.tags %} feedback-error{% elif 'warning' in message.tags %} feedback-caution{% endif %}" role="{% if 'error' in message.tags or 'warning' in message.tags %}alert{% else %}status{% endif %}"{% if 'error' in message.tags %} tabindex="-1" data-focus-feedback{% endif %}>
+                        <div class="feedback{% if 'error' in message.tags %} feedback-error{% elif 'warning' in message.tags %} feedback-caution{% elif 'success' in message.tags %} feedback-success{% endif %}" role="{% if 'error' in message.tags or 'warning' in message.tags %}alert{% else %}status{% endif %}"{% if 'error' in message.tags %} tabindex="-1" data-focus-feedback{% endif %}>
                             {% if 'success' in message.tags %}{% include 'lostfound/components/icon.html' with icon='check' only %}{% else %}{% include 'lostfound/components/icon.html' with icon='info' only %}{% endif %}
                             <p>{{ message }}</p>
                             <button class="icon-action" type="button" aria-label="关闭提示" data-dismiss-feedback hidden>
@@ -123,5 +134,13 @@
         </footer>
     {% if account.is_authenticated and route != 'user_login' %}</div>{% endif %}
     {% endwith %}
+    <dialog class="confirmation-dialog frosted" aria-labelledby="confirmation-title" aria-describedby="confirmation-copy" data-confirmation-dialog>
+        <h2 id="confirmation-title">确认操作</h2>
+        <p id="confirmation-copy" data-confirmation-copy></p>
+        <form class="actions" method="dialog">
+            <button class="action action-outline" type="submit" value="cancel" autofocus>取消</button>
+            <button class="action action-primary" type="submit" value="confirm">确认</button>
+        </form>
+    </dialog>
 </body>
 </html>

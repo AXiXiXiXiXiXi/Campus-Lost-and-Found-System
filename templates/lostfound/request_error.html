@@ -1,0 +1,12 @@
+{% extends 'lostfound/base.html' %}
+
+{% block title %}{{ error_title }} · 校园失物招领{% endblock %}
+
+{% block content %}
+<section class="request-error surface" aria-labelledby="request-error-title">
+    <p class="request-error-code" aria-label="状态码 {{ status }}">{{ status }}</p>
+    <h1 id="request-error-title">{{ error_title }}</h1>
+    <p>{{ error_message }}</p>
+    <a class="action action-primary" href="{% url 'home' %}">{% include 'lostfound/components/icon.html' with icon='back' only %}返回首页</a>
+</section>
+{% endblock %}

@@ -4,27 +4,30 @@
 {% block title %}登录 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{% static 'lostfound/login.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'lostfound/login.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
-<section class="login-card" aria-labelledby="login-title">
-    <header class="login-heading">
-        <h1 id="login-title">登录</h1>
-        <p>登录后查看校内失物与招领信息。</p>
-    </header>
+<div class="login-layout surface">
+    <div class="login-art" aria-hidden="true"><img src="{% static 'lostfound/campus-login.webp' %}" alt="" width="1080" height="1068"></div>
+    <section class="login-card" aria-labelledby="login-title">
+        <header class="login-heading">
+            <h1 id="login-title">登录</h1>
+            <p>登录后查看校内失物与招领信息。</p>
+        </header>
 
-    <form class="login-form" method="post">
-        {% csrf_token %}
-        {% include 'lostfound/components/form_errors.html' %}
-        <div class="login-fields">
-            {% include 'lostfound/components/field.html' with field=form.username only %}
-            {% include 'lostfound/components/field.html' with field=form.password only %}
-            <a class="login-link login-recovery" href="{% url 'forgot_password_step1' %}">忘记密码？</a>
-        </div>
-        <button class="login-submit" type="submit">登录</button>
-    </form>
+        <form class="login-form" method="post">
+            {% csrf_token %}
+            {% include 'lostfound/components/form_errors.html' %}
+            <div class="login-fields">
+                {% include 'lostfound/components/field.html' with field=form.username only %}
+                {% include 'lostfound/components/field.html' with field=form.password only %}
+                <a class="login-link login-recovery" href="{% url 'forgot_password_step1' %}">忘记密码？</a>
+            </div>
+            <button class="login-submit" type="submit">登录</button>
+        </form>
 
-    <p class="login-footer">还没有账号？<a class="login-link" href="{% url 'user_register' %}">创建账号</a></p>
-</section>
+        <p class="login-footer">还没有账号？<a class="login-link" href="{% url 'user_register' %}">创建账号</a></p>
+    </section>
+</div>
 {% endblock %}

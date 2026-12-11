@@ -1,0 +1,17 @@
+<details class="appearance disclosure" data-disclosure data-appearance hidden>
+    <summary class="icon-action" aria-label="外观设置" title="外观设置">
+        {% include 'lostfound/components/workspace_icon.html' with icon='appearance' only %}
+    </summary>
+    <div class="appearance-options popover frosted">
+        <fieldset class="appearance-themes">
+            <legend>外观</legend>
+            <label><input type="radio" name="site-theme" value="light" checked>浅色</label>
+            <label><input type="radio" name="site-theme" value="dark">深色</label>
+            <label><input type="radio" name="site-theme" value="system">跟随系统</label>
+        </fieldset>
+        <label class="appearance-range">毛玻璃不透明度
+            <input type="range" min="60" max="88" step="4" value="72" data-glass-opacity>
+        </label>
+        <label class="check-field"><input type="checkbox" data-transparency-toggle>降低透明度</label>
+    </div>
+</details>

@@ -9,7 +9,7 @@
             <p class="list-meta">发布人 {{ notice.publish_user.username }} · <time datetime="{{ notice.create_time|date:'c' }}">{{ notice.create_time|date:"Y-m-d H:i" }}</time></p>
             {% if can_manage %}
                 <div class="list-actions">
-                    <a class="list-action{% if notice.is_pinned %} list-cancel{% endif %}" href="{% url 'notice_toggle_pin' notice.pk %}" aria-label="{% if notice.is_pinned %}取消置顶{% else %}置顶{% endif %}公告：{{ notice.title }}">{% if notice.is_pinned %}取消置顶{% else %}置顶{% endif %}</a>
+                    <a class="list-action" href="{% url 'notice_toggle_pin' notice.pk %}" aria-label="{% if notice.is_pinned %}取消置顶{% else %}置顶{% endif %}公告：{{ notice.title }}">{% if notice.is_pinned %}取消置顶{% else %}置顶{% endif %}</a>
                     <a class="list-action" href="{% url 'notice_edit' notice.pk %}" aria-label="编辑公告：{{ notice.title }}">编辑</a>
                 </div>
             {% endif %}

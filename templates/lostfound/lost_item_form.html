@@ -4,7 +4,7 @@
 {% block title %}{% if is_edit %}编辑{% else %}发布{% endif %}失物信息 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{% static 'lostfound/record-forms.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'lostfound/record-forms.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -15,7 +15,7 @@
         {% if school %}<p class="record-subtitle">发布范围 · {{ school.name }}</p>{% endif %}
     </header>
 
-    <form class="editor" method="post" enctype="multipart/form-data">
+    <form class="editor surface" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% include 'lostfound/components/form_errors.html' %}
         <fieldset class="form-section">

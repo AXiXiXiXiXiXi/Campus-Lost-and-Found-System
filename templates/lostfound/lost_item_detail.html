@@ -4,7 +4,7 @@
 {% block title %}{{ lost_item.title }} · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-<link rel="stylesheet" href="{% static 'lostfound/details.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'lostfound/details.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -19,7 +19,7 @@
     </header>
 
     <div class="entry-detail-grid">
-        <section class="entry-detail-panel" aria-labelledby="item-description">
+        <section class="entry-detail-panel surface" aria-labelledby="item-description">
             <h2 id="item-description">物品描述</h2>
             <p class="entry-detail-copy">{{ item.description }}</p>
             <div class="entry-detail-group">
@@ -28,7 +28,7 @@
             </div>
         </section>
 
-        <section class="entry-detail-panel" aria-labelledby="item-facts">
+        <section class="entry-detail-panel surface" aria-labelledby="item-facts">
             <h2 id="item-facts">物品信息</h2>
             <dl class="entry-detail-facts">
                 <div><dt>分类</dt><dd>{{ item.get_category_display }}</dd></div>

@@ -13,8 +13,10 @@ function installFeedbackDismissal(button) {
     button.hidden = false;
     button.addEventListener("click", () => {
         const message = button.closest(".feedback");
+        const group = message.parentElement;
         const restoreFocus = message.contains(document.activeElement);
         message.remove();
+        if (group.classList.contains("feedback-list") && !group.querySelector(".feedback")) group.remove();
         if (restoreFocus) document.getElementById("main").focus();
     });
 }
@@ -37,7 +39,7 @@ function focusValidation() {
     });
 }
 
-function installAccountMenu(menu) {
+function installDisclosure(menu) {
     menu.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || !menu.open) return;
         event.preventDefault();
@@ -46,11 +48,27 @@ function installAccountMenu(menu) {
     });
 
     function closeWhenLeaving(event) {
-        if (menu.open && !menu.contains(event.target)) menu.open = false;
+        if (menu.open && !menu.contains(event.target) && !event.target.closest?.("[data-confirmation-dialog]")) {
+            menu.open = false;
+        }
     }
 
     document.addEventListener("click", closeWhenLeaving);
     document.addEventListener("focusin", closeWhenLeaving);
+}
+
+function installGlassLighting() {
+    const controls = ".action-primary, .home-primary, .list-primary, .entry-detail-button-primary, .account-primary, .login-submit, .workspace-nav a, .guest-links a";
+    function trackPointer(event) {
+        const control = event.currentTarget;
+        const bounds = control.getBoundingClientRect();
+        control.style.setProperty("--mx", (event.clientX - bounds.left) + "px");
+        control.style.setProperty("--my", (event.clientY - bounds.top) + "px");
+    }
+    document.querySelectorAll(controls).forEach((control) => {
+        control.addEventListener("pointermove", trackPointer, { passive: true });
+        control.addEventListener("pointerdown", trackPointer, { passive: true });
+    });
 }
 
 function installSchoolLookup(wrapper) {
@@ -158,15 +176,46 @@ function installSchoolLookup(wrapper) {
 
 document.querySelectorAll("[data-entry-image]").forEach(installImageFallback);
 document.querySelectorAll("[data-dismiss-feedback]").forEach(installFeedbackDismissal);
-document.querySelectorAll("[data-account-menu]").forEach(installAccountMenu);
+document.querySelectorAll("[data-disclosure]").forEach(installDisclosure);
 document.querySelectorAll("[data-school-lookup]").forEach(installSchoolLookup);
+installGlassLighting();
 focusValidation();
 
-document.querySelectorAll("form[data-confirm]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+function installConfirmations(dialog) {
+    let pending;
+    let confirmedForm;
+    const copy = dialog?.querySelector("[data-confirmation-copy]");
+
+    document.querySelectorAll("form[data-confirm]").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+            if (confirmedForm === form) return;
+            if (!dialog?.showModal) {
+                if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+                return;
+            }
+            event.preventDefault();
+            pending = { form, submitter: event.submitter };
+            copy.textContent = form.dataset.confirm;
+            dialog.returnValue = "";
+            dialog.showModal();
+        });
     });
-});
+
+    dialog?.addEventListener("close", () => {
+        const submission = pending;
+        pending = undefined;
+        if (dialog.returnValue !== "confirm" || !submission) return;
+
+        confirmedForm = submission.form;
+        try {
+            confirmedForm.requestSubmit(submission.submitter || undefined);
+        } finally {
+            confirmedForm = undefined;
+        }
+    });
+}
+
+installConfirmations(document.querySelector("[data-confirmation-dialog]"));
 
 const systemNotice = document.getElementById("is_system_notice");
 const noticeSchool = document.getElementById("school_select");

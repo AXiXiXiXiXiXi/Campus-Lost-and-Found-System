@@ -4,7 +4,7 @@
 {% block title %}提交认领申请 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{% static 'lostfound/record-forms.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'lostfound/record-forms.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -16,7 +16,7 @@
     </header>
 
     <div class="record-layout">
-        <form class="editor" method="post">
+        <form class="editor surface" method="post">
             {% csrf_token %}
             {% include 'lostfound/components/form_errors.html' %}
             {% include 'lostfound/components/field.html' with field=form.claim_reason only %}

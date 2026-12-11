@@ -4,7 +4,7 @@
 {% block title %}失物信息 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{% static 'lostfound/lists.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'lostfound/lists.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -21,7 +21,7 @@
 
     {% include 'lostfound/components/item_filters.html' with list_route='lost_item_list' filter_label='筛选失物信息' %}
 
-    <section class="list-panel" aria-labelledby="results-title">
+    <section class="list-panel surface" aria-labelledby="results-title">
         <header class="list-panel-heading">
             <h2 id="results-title">物品列表</h2>
             <p>共 {{ lost_items|length }} 条</p>

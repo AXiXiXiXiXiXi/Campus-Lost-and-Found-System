@@ -4,7 +4,7 @@
 {% block title %}审核认领申请 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{% static 'lostfound/record-forms.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'lostfound/record-forms.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -16,13 +16,13 @@
 
     <div class="record-layout">
         <div class="record-stack">
-            <section class="record-panel" aria-labelledby="review-description">
+            <section class="record-panel surface" aria-labelledby="review-description">
                 <h2 id="review-description">申请人说明</h2>
                 <p class="record-subtitle">{{ claim.claim_user.username }} · <time datetime="{{ claim.create_time|date:'c' }}">{{ claim.create_time|date:"Y-m-d H:i" }}</time></p>
                 <p class="record-copy">{{ claim.claim_reason }}</p>
             </section>
 
-            <form class="editor" method="post" aria-labelledby="review-title">
+            <form class="editor surface" method="post" aria-labelledby="review-title">
                 {% csrf_token %}
                 {% include 'lostfound/components/form_errors.html' %}
                 <h2 id="review-title">审核处理</h2>

@@ -25,9 +25,9 @@
             {% include 'lostfound/components/status.html' with status=item.status label=item.get_status_display only %}
             {% if found %}
                 {% if is_admin %}
-                    <details class="list-status-menu">
+                    <details class="list-status-menu disclosure" data-disclosure>
                         <summary class="list-action">更新状态<span class="screen-reader">：{{ item.title }}</span>{% include 'lostfound/components/icon.html' with icon='chevron' only %}</summary>
-                        <div class="list-actions">
+                        <div class="list-actions popover frosted">
                             <form method="post" action="{% url 'found_item_admin_mark_status' item.pk %}" data-confirm="将此招领信息标记为待认领？">
                                 {% csrf_token %}
                                 <input type="hidden" name="status" value="unclaimed">

@@ -43,6 +43,7 @@ DEBUG = os.getenv("DJANGO_DEBUG", "false").strip().lower() in {"1", "true", "yes
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+CSRF_FAILURE_VIEW = 'campus_lostfound.errors.csrf_failure'
 CAMPUS_SUPPORT_EMAIL = os.getenv("CAMPUS_SUPPORT_EMAIL", "").strip()
 
 
@@ -54,8 +55,8 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'lostfound',  # The project runserver command extends staticfiles' command.
     'django.contrib.staticfiles',
-    'lostfound',
 ]
 
 MIDDLEWARE = [

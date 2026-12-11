@@ -4,7 +4,7 @@
 {% block title %}{{ notice.title }} · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-<link rel="stylesheet" href="{% static 'lostfound/details.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'lostfound/details.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -21,7 +21,7 @@
         </p>
     </header>
 
-    <section class="entry-detail-panel" aria-labelledby="notice-content">
+    <section class="entry-detail-panel surface" aria-labelledby="notice-content">
         <h2 id="notice-content">公告内容</h2>
         <p class="entry-detail-copy">{{ notice.content }}</p>
     </section>

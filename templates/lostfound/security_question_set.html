@@ -4,18 +4,18 @@
 {% block title %}密保问题 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-<link rel="stylesheet" href="{% static 'lostfound/account.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'lostfound/account.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
 <div class="account-page account-page-narrow">
     <header class="account-heading">
-        <a class="account-button account-back" href="{% url 'profile_edit' %}">{% include 'lostfound/components/icon.html' with icon='back' only %}返回个人设置</a>
+        <a class="account-back" href="{% url 'profile_edit' %}">{% include 'lostfound/components/icon.html' with icon='back' only %}返回个人设置</a>
         <h1 id="question-title">{% if has_security %}修改{% else %}设置{% endif %}密保问题</h1>
         <p>忘记密码时，可以通过回答这里的问题找回账号。</p>
     </header>
 
-    <form class="editor" method="post" aria-labelledby="question-title">
+    <form class="editor surface" method="post" aria-labelledby="question-title">
         {% csrf_token %}
         {% include 'lostfound/components/form_errors.html' %}
         <div class="form-stack">
@@ -24,8 +24,8 @@
             {% include 'lostfound/components/field.html' with field=form.security_answer_confirm only %}
         </div>
         <div class="form-end">
-            <button class="account-button account-button-primary" type="submit">保存密保问题</button>
-            <a class="account-button account-button-danger" href="{% url 'profile_edit' %}">取消</a>
+            <button class="account-button account-primary" type="submit">保存密保问题</button>
+            <a class="account-button" href="{% url 'profile_edit' %}">取消</a>
         </div>
     </form>
 </div>

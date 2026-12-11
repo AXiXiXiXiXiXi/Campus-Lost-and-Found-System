@@ -4,7 +4,7 @@
 {% block title %}认领申请 · 校园失物招领{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{% static 'lostfound/lists.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'lostfound/lists.css' %}?v=clear">
 {% endblock %}
 
 {% block content %}
@@ -17,7 +17,7 @@
     </header>
 
     {% if is_superuser %}
-        <form class="filter-line" method="get" aria-label="筛选认领申请">
+        <form class="filter-line surface" method="get" aria-label="筛选认领申请">
             {% include 'lostfound/components/school_filter.html' with selection=current_school_id %}
             <div class="actions">
                 <button class="action action-outline" type="submit">筛选</button>
@@ -29,7 +29,7 @@
         <p class="list-scope">{{ current_school_name }}</p>
     {% endif %}
 
-    <section class="list-panel" aria-labelledby="claim-results">
+    <section class="list-panel surface" aria-labelledby="claim-results">
         <header class="list-panel-heading">
             <h2 id="claim-results">申请记录</h2>
             <p>共 {{ claims|length }} 条</p>
